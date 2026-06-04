@@ -13,7 +13,6 @@ import {
   TableHeader,
   TableRow,
   Tooltip,
-  TooltipContent,
   TooltipTrigger,
 } from "../ui";
 
@@ -86,12 +85,12 @@ export function DataTable<T extends object>({
   return (
     <div className="border rounded-lg">
 
-      <div className="p-4 border-b flex items-center justify-between">
+      <div className="p-4 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <Input
           placeholder={searchPlaceholder}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="max-w-sm"
+          className="w-full sm:max-w-sm"
         />
 
         <DropdownMenu>
@@ -115,91 +114,122 @@ export function DataTable<T extends object>({
         </DropdownMenu>
       </div>
 
-      <Table>
+      <div className="hidden sm:block">
+        <Table>
 
-        <TableHeader>
-          <TableRow>
-            <TableHead>{primaryColumn.label}</TableHead>
-
-            {activeColumns.map((col) => (
-              <TableHead key={col.key}>{col.label}</TableHead>
-            ))}
-
-            {actions && (
-              <TableHead className="text-right">Acciones</TableHead>
-            )}
-          </TableRow>
-        </TableHeader>
-
-        <TableBody>
-
-          {paginatedData.length === 0 ? (
+          <TableHeader>
             <TableRow>
-              <TableCell
-                colSpan={activeColumns.length + (actions ? 2 : 1)}
-                className="text-center text-muted-foreground"
-              >
-                {emptyMessage}
-              </TableCell>
+              <TableHead>{primaryColumn.label}</TableHead>
+
+              {activeColumns.map((col) => (
+                <TableHead key={col.key}>{col.label}</TableHead>
+              ))}
+
+              {actions && (
+                <TableHead className="text-right">Acciones</TableHead>
+              )}
             </TableRow>
-          ) : (
-            paginatedData.map((row, index) => (
-              <TableRow
-                key={
-                  keyExtractor
-                    ? keyExtractor(row)
-                    : index
-                }
-              >
+          </TableHeader>
 
-                {/* Columna primaria */}
-                <TableCell>
-                  {primaryColumn.render
-                    ? primaryColumn.render(row)
-                    : String(getValue(row, primaryColumn.key) ?? "-")}
+          <TableBody>
+
+            {paginatedData.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={1 + activeColumns.length + (actions ? 1 : 0)}
+                  className="text-center text-muted-foreground"
+                >
+                  {emptyMessage}
                 </TableCell>
-
-                {/* Columnas visibles */}
-                {activeColumns.map((col) => (
-                  <TableCell key={col.key}>
-                    {col.render
-                      ? col.render(row)
-                      : String(getValue(row, col.key) ?? "-")}
-                  </TableCell>
-                ))}
-
-                {/* Acciones */}
-                {actions && (
-                  <TableCell>
-                    <div className="flex justify-end gap-1">
-                      {actions.map((action, i) => (
-                        <Tooltip key={i}>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className={action.className}
-                              onClick={() => action.onClick(row)}
-                            >
-                              {action.icon}
-                            </Button>
-                          </TooltipTrigger>
-
-                          <TooltipContent>
-                            {action.label}
-                          </TooltipContent>
-                        </Tooltip>
-                      ))}
-                    </div>
-                  </TableCell>
-                )}
-
               </TableRow>
-            ))
-          )}
+            ) : (
+              paginatedData.map((row, index) => (
+                <TableRow key={keyExtractor ? keyExtractor(row) : index}>
 
-        </TableBody>
-      </Table>
+                  <TableCell>
+                    {primaryColumn.render
+                      ? primaryColumn.render(row)
+                      : String(getValue(row, primaryColumn.key) ?? "-")}
+                  </TableCell>
+
+                  {activeColumns.map((col) => (
+                    <TableCell key={col.key}>
+                      {col.render
+                        ? col.render(row)
+                        : String(getValue(row, col.key) ?? "-")}
+                    </TableCell>
+                  ))}
+
+                  {actions && (
+                    <TableCell>
+                      <div className="flex justify-end gap-1">
+                        {actions.map((action, i) => (
+                          <Tooltip key={i}>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className={action.className}
+                                onClick={() => action.onClick(row)}
+                              >
+                                {action.icon}
+                              </Button>
+                            </TooltipTrigger>
+                          </Tooltip>
+                        ))}
+                      </div>
+                    </TableCell>
+                  )}
+
+                </TableRow>
+              ))
+            )}
+
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Mobile cards view */}
+      <div className="sm:hidden">
+        {paginatedData.length === 0 ? (
+          <div className="p-4 text-center text-muted-foreground">{emptyMessage}</div>
+        ) : (
+          <div className="space-y-3 p-3">
+            {paginatedData.map((row, index) => {
+              const rowKey = keyExtractor ? keyExtractor(row) : index;
+              return (
+                <div key={rowKey} className="border rounded-lg p-3 bg-white shadow-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1">
+                      <div className="text-sm text-muted-foreground">{primaryColumn.label}</div>
+                      <div className="text-base font-medium">{primaryColumn.render ? primaryColumn.render(row) : String(getValue(row, primaryColumn.key) ?? "-")}</div>
+
+                      <div className="mt-2 grid grid-cols-2 gap-2">
+                        {activeColumns.map((col) => (
+                          <div key={col.key} className="text-sm">
+                            <div className="text-muted-foreground text-xs">{col.label}</div>
+                            <div className="font-medium">{col.render ? col.render(row) : String(getValue(row, col.key) ?? "-")}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {actions && (
+                      <div className="flex flex-col items-end gap-2">
+                        {actions.map((action, i) => (
+                          <Button key={i} variant="ghost" size="icon" className={action.className} onClick={() => action.onClick(row)}>
+                            {action.icon}
+                          </Button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       <div className="flex items-center justify-between p-4 border-t">
 

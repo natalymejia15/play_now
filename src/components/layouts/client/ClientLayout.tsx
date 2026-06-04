@@ -18,8 +18,8 @@ return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-green-50 to-white text-gray-800">
       <header className="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-green-100 shadow-sm">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-3 items-center h-16">
-            <nav className="flex items-center gap-2">
+          <div className="md:grid md:grid-cols-3 flex items-center h-16 gap-2">
+            <nav className="flex items-center gap-2 min-w-0 overflow-x-auto py-1">
               {navItems.map((item) => (
                 <NavLink
                   key={item.name}
@@ -38,7 +38,7 @@ return (
               ))}
             </nav>
 
-            <div className="flex justify-center">
+            <div className="flex-1 flex justify-center min-w-0">
               <h1 className="text-lg font-semibold text-green-900 tracking-wide">
                 Reserva de canchas
               </h1>
