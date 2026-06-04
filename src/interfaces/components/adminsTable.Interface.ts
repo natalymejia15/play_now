@@ -4,7 +4,7 @@ export interface Admin {
   initials: string;
   centroAsignado: string;
   correo: string;
-  activo: boolean;
+  estado: boolean;
 }
 
 export interface PropsAdminsTable {
