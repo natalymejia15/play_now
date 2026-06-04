@@ -104,7 +104,7 @@ export const AdminsTable = ({
                 </td>
 
                 <td className="px-3 py-2.5">
-                  <StatePill activo={admin.activo} />
+                  <StatePill activo={admin.estado} />
                 </td>
 
               </tr>
